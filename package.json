@@ -1,0 +1,23 @@
+{
+  "name": "sp-playschool",
+  "version": "1.0.0",
+  "description": "SP Play School Activity Tracker — Groq AI + PostgreSQL",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "setup-db": "psql -U postgres -d sp_playschool -f schema.sql"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "cors": "^2.8.5",
+    "pg": "^8.13.1",
+    "dotenv": "^16.4.7",
+    "axios": "^1.7.9"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9"
+  },
+  "keywords": ["playschool", "activity-tracker", "groq", "ai"],
+  "license": "MIT"
+}

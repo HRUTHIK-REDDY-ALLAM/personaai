@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="description" content="SP Play School Activity Tracker — Log, search, and analyze student moments with AI-powered insights for teachers and principals."/>
+<title>SP Play School — Activity Tracker 🎒</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --coral:#FF6B6B;--teal:#4ECDC4;--teal-dark:#3BA99C;--yellow:#FFD93D;
+  --purple:#A78BFA;--green:#6BCB77;--bg:#FFF9F0;--card:#FFFFFF;
+  --text:#2D3047;--text-secondary:#6B7280;--border:#F0E6D6;
+  --radius-card:18px;--radius-input:12px;
+  --shadow-soft:0 4px 24px rgba(45,48,71,0.08);
+  --shadow-hover:0 8px 40px rgba(45,48,71,0.12);
+}
+html{scroll-behavior:smooth;}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.6;}
+
+/* ---- ANIMATIONS ---- */
+@keyframes fadeInUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes popIn{0%{transform:scale(0.85)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes slideDown{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes confettiBurst{0%{opacity:1;transform:scale(0.5) rotate(0deg)}50%{opacity:1;transform:scale(1.2) rotate(180deg)}100%{opacity:0;transform:scale(0.2) rotate(360deg) translateY(-40px)}}
+@keyframes toastIn{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:translateX(0)}}
+@keyframes toastOut{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(60px)}}
+@keyframes barGrow{from{width:0}to{width:var(--bar-w)}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+
+/* ---- HEADER ---- */
+.app-header{position:sticky;top:0;z-index:100;background:linear-gradient(135deg,var(--teal),#56CCF2,var(--purple));padding:0;box-shadow:0 2px 16px rgba(78,205,196,0.18);}
+.header-top{display:flex;align-items:center;justify-content:space-between;padding:14px 28px;flex-wrap:wrap;gap:10px;}
+.logo{display:flex;align-items:center;gap:10px;color:#fff;font-weight:900;font-size:1.45rem;letter-spacing:-0.5px;text-shadow:0 2px 8px rgba(0,0,0,0.10);}
+.logo-icon{font-size:1.9rem;animation:float 3s ease-in-out infinite;}
+.role-switcher{display:flex;background:rgba(255,255,255,0.22);border-radius:30px;padding:3px;gap:3px;backdrop-filter:blur(6px);}
+.role-pill{padding:7px 18px;border-radius:28px;border:none;cursor:pointer;font-family:inherit;font-weight:700;font-size:0.92rem;color:rgba(255,255,255,0.85);background:transparent;transition:all 0.25s;}
+.role-pill.active{background:#fff;color:var(--teal-dark);box-shadow:0 2px 10px rgba(0,0,0,0.10);}
+.role-pill:hover:not(.active){background:rgba(255,255,255,0.13);}
+
+/* TAB BAR */
+.tab-bar{display:flex;gap:0;padding:0 20px;background:rgba(255,255,255,0.10);backdrop-filter:blur(6px);}
+.tab-btn{flex:1;padding:12px 8px;border:none;background:transparent;color:rgba(255,255,255,0.78);font-family:inherit;font-weight:700;font-size:0.88rem;cursor:pointer;border-bottom:3px solid transparent;transition:all 0.22s;white-space:nowrap;}
+.tab-btn.active{color:#fff;border-bottom-color:#fff;background:rgba(255,255,255,0.08);}
+.tab-btn:hover:not(.active){color:#fff;background:rgba(255,255,255,0.06);}
+
+/* ---- MAIN ---- */
+.main-content{max-width:1200px;margin:0 auto;padding:24px 16px 60px;}
+
+/* ---- CARD ---- */
+.card{background:var(--card);border-radius:var(--radius-card);box-shadow:var(--shadow-soft);padding:24px;transition:box-shadow 0.25s,transform 0.25s;animation:fadeInUp 0.45s ease both;}
+.card:hover{box-shadow:var(--shadow-hover);}
+.card-title{font-weight:800;font-size:1.18rem;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+
+/* ---- FORM ELEMENTS ---- */
+.form-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-bottom:16px;}
+.form-group{display:flex;flex-direction:column;gap:5px;}
+.form-group label{font-weight:700;font-size:0.85rem;color:var(--text-secondary);}
+select,input[type="text"],input[type="month"],textarea{
+  width:100%;padding:10px 14px;border:2px solid var(--border);border-radius:var(--radius-input);
+  font-family:inherit;font-size:0.95rem;color:var(--text);background:#fff;transition:border-color 0.2s,box-shadow 0.2s;outline:none;
+}
+select:focus,input[type="text"]:focus,input[type="month"]:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(78,205,196,0.15);}
+textarea{min-height:90px;resize:vertical;}
+
+/* ---- BUTTONS ---- */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:10px 22px;border:none;border-radius:var(--radius-input);font-family:inherit;font-weight:700;font-size:0.95rem;cursor:pointer;transition:all 0.22s;text-decoration:none;}
+.btn-primary{background:linear-gradient(135deg,var(--teal),var(--teal-dark));color:#fff;box-shadow:0 3px 14px rgba(78,205,196,0.25);}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 22px rgba(78,205,196,0.35);}
+.btn-coral{background:linear-gradient(135deg,var(--coral),#ff8787);color:#fff;box-shadow:0 3px 14px rgba(255,107,107,0.25);}
+.btn-coral:hover{transform:translateY(-2px);box-shadow:0 6px 22px rgba(255,107,107,0.35);}
+.btn-purple{background:linear-gradient(135deg,var(--purple),#c4b5fd);color:#fff;box-shadow:0 3px 14px rgba(167,139,250,0.25);}
+.btn-purple:hover{transform:translateY(-2px);box-shadow:0 6px 22px rgba(167,139,250,0.35);}
+.btn-green{background:linear-gradient(135deg,var(--green),#85e089);color:#fff;box-shadow:0 3px 14px rgba(107,203,119,0.25);}
+.btn-green:hover{transform:translateY(-2px);box-shadow:0 6px 22px rgba(107,203,119,0.35);}
+.btn-outline{background:transparent;border:2px solid var(--border);color:var(--text);}
+.btn-outline:hover{border-color:var(--teal);color:var(--teal);}
+.btn-sm{padding:7px 14px;font-size:0.85rem;border-radius:10px;}
+.btn:disabled{opacity:0.55;cursor:not-allowed;transform:none!important;}
+
+/* ---- GRIDS ---- */
+.grid-3{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;}
+.grid-4{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;}
+.grid-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:22px;}
+
+/* ---- STAT CARD ---- */
+.stat-card{border-radius:var(--radius-card);padding:20px;color:#fff;display:flex;align-items:center;gap:14px;animation:popIn 0.4s ease both;box-shadow:var(--shadow-soft);}
+.stat-card .stat-icon{font-size:2rem;flex-shrink:0;}
+.stat-card .stat-info{display:flex;flex-direction:column;}
+.stat-card .stat-value{font-weight:900;font-size:1.9rem;line-height:1.1;}
+.stat-card .stat-label{font-weight:600;font-size:0.82rem;opacity:0.9;}
+.stat-teal{background:linear-gradient(135deg,var(--teal),var(--teal-dark));}
+.stat-coral{background:linear-gradient(135deg,var(--coral),#ff8787);}
+.stat-purple{background:linear-gradient(135deg,var(--purple),#c4b5fd);}
+.stat-green{background:linear-gradient(135deg,var(--green),#85e089);}
+.stat-yellow{background:linear-gradient(135deg,var(--yellow),#ffe066);}
+
+/* ---- ENTRY CARD ---- */
+.entry-card{background:var(--card);border-radius:var(--radius-card);box-shadow:var(--shadow-soft);padding:18px;transition:all 0.25s;animation:fadeInUp 0.45s ease both;cursor:default;}
+.entry-card:hover{box-shadow:var(--shadow-hover);transform:translateY(-3px);}
+.entry-card-header{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.entry-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;}
+.entry-name{font-weight:800;font-size:0.97rem;}
+.entry-class{font-size:0.75rem;font-weight:700;padding:2px 9px;border-radius:20px;background:var(--bg);color:var(--teal-dark);display:inline-block;}
+.entry-text{font-size:0.92rem;color:var(--text);margin-bottom:8px;line-height:1.55;}
+.entry-img{width:100%;max-height:180px;object-fit:cover;border-radius:12px;margin-bottom:8px;}
+.entry-time{font-size:0.78rem;color:var(--text-secondary);font-weight:600;}
+
+/* ---- SPINNER ---- */
+.spinner{width:30px;height:30px;border:3.5px solid var(--border);border-top-color:var(--teal);border-radius:50%;animation:spin 0.65s linear infinite;margin:12px auto;}
+.spinner-sm{width:18px;height:18px;border-width:2.5px;margin:0;display:inline-block;vertical-align:middle;}
+
+/* ---- TOAST ---- */
+.toast-container{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:10px;}
+.toast{padding:14px 22px;border-radius:var(--radius-input);color:#fff;font-weight:700;font-size:0.93rem;box-shadow:0 6px 24px rgba(0,0,0,0.15);animation:toastIn 0.35s ease both;display:flex;align-items:center;gap:8px;max-width:360px;}
+.toast.success{background:linear-gradient(135deg,var(--green),#85e089);}
+.toast.error{background:linear-gradient(135deg,var(--coral),#ff8787);}
+.toast.removing{animation:toastOut 0.3s ease both;}
+
+/* ---- MODAL ---- */
+.modal-overlay{position:fixed;inset:0;background:rgba(45,48,71,0.45);backdrop-filter:blur(4px);z-index:500;display:flex;align-items:center;justify-content:center;padding:20px;animation:fadeInUp 0.25s ease;}
+.modal-card{background:var(--card);border-radius:var(--radius-card);box-shadow:0 12px 60px rgba(45,48,71,0.18);max-width:640px;width:100%;max-height:85vh;overflow-y:auto;padding:28px;position:relative;animation:popIn 0.35s ease;}
+.modal-close{position:absolute;top:14px;right:14px;background:var(--bg);border:none;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;transition:all 0.2s;color:var(--text-secondary);}
+.modal-close:hover{background:var(--coral);color:#fff;}
+
+/* ---- ENHANCED TEXT BOX ---- */
+.enhanced-box{background:linear-gradient(135deg,#e6ffed,#d1fae5);border:2px solid var(--green);border-radius:var(--radius-input);padding:16px;margin-top:12px;animation:fadeInUp 0.35s ease;}
+.enhanced-box .label{font-weight:800;font-size:0.85rem;color:var(--green);margin-bottom:6px;display:flex;align-items:center;gap:6px;}
+
+/* ---- SUGGESTION CHIPS ---- */
+.suggestion-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.chip{padding:8px 16px;border-radius:30px;background:var(--bg);border:2px solid var(--border);font-family:inherit;font-weight:600;font-size:0.84rem;cursor:pointer;transition:all 0.2s;color:var(--text);}
+.chip:hover{border-color:var(--teal);background:rgba(78,205,196,0.08);color:var(--teal-dark);}
+
+/* ---- BAR CHART ---- */
+.bar-chart{display:flex;flex-direction:column;gap:12px;margin-top:12px;}
+.bar-row{display:flex;align-items:center;gap:12px;}
+.bar-label{width:90px;font-weight:700;font-size:0.88rem;text-align:right;flex-shrink:0;}
+.bar-track{flex:1;background:var(--bg);border-radius:10px;height:30px;overflow:hidden;position:relative;}
+.bar-fill{height:100%;border-radius:10px;display:flex;align-items:center;justify-content:flex-end;padding-right:10px;font-weight:800;font-size:0.82rem;color:#fff;animation:barGrow 0.8s ease both;transition:width 0.4s;}
+.bar-fill.teal{background:linear-gradient(90deg,var(--teal),var(--teal-dark));}
+.bar-fill.coral{background:linear-gradient(90deg,var(--coral),#ff8787);}
+.bar-fill.purple{background:linear-gradient(90deg,var(--purple),#c4b5fd);}
+
+/* ---- LEADERBOARD ---- */
+.leaderboard-row{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--card);border-radius:var(--radius-input);box-shadow:var(--shadow-soft);animation:fadeInUp 0.4s ease both;}
+.leaderboard-rank{font-size:1.5rem;width:36px;text-align:center;flex-shrink:0;}
+.leaderboard-name{font-weight:800;font-size:0.97rem;flex:1;}
+.leaderboard-count{font-weight:900;font-size:1.1rem;color:var(--teal-dark);}
+.leaderboard-class{font-size:0.78rem;color:var(--text-secondary);font-weight:600;}
+
+/* ---- TIMELINE ---- */
+.timeline{display:flex;flex-direction:column;gap:0;}
+.timeline-item{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--border);animation:fadeInUp 0.4s ease both;}
+.timeline-dot{width:10px;height:10px;border-radius:50%;background:var(--teal);margin-top:6px;flex-shrink:0;}
+.timeline-content{flex:1;}
+.timeline-content .tl-name{font-weight:800;font-size:0.92rem;}
+.timeline-content .tl-text{font-size:0.88rem;color:var(--text-secondary);margin-top:2px;}
+.timeline-content .tl-time{font-size:0.76rem;color:var(--text-secondary);margin-top:4px;}
+
+/* ---- REPORT CARD ---- */
+.report-card{background:var(--card);border-radius:var(--radius-card);box-shadow:var(--shadow-soft);padding:18px;animation:fadeInUp 0.4s ease both;}
+.report-badge{display:inline-block;padding:3px 12px;border-radius:20px;font-weight:700;font-size:0.78rem;color:#fff;margin-bottom:8px;}
+.report-badge.portfolio{background:var(--teal);}
+.report-badge.weekly{background:var(--purple);}
+
+/* ---- IMAGE UPLOAD ---- */
+.img-upload-area{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap;}
+.img-preview{position:relative;display:inline-block;}
+.img-preview img{width:90px;height:90px;object-fit:cover;border-radius:12px;border:2px solid var(--border);}
+.img-remove{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;background:var(--coral);color:#fff;border:none;cursor:pointer;font-size:0.75rem;display:flex;align-items:center;justify-content:center;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,0.12);}
+
+/* ---- CONFETTI ---- */
+.confetti-wrap{position:fixed;inset:0;pointer-events:none;z-index:9998;}
+.confetti-piece{position:absolute;width:10px;height:10px;border-radius:2px;animation:confettiBurst 1.2s ease-out forwards;}
+
+/* ---- CONNECTING STATE ---- */
+.connecting-banner{text-align:center;padding:28px;color:var(--text-secondary);font-weight:700;font-size:1rem;animation:fadeInUp 0.4s ease;}
+
+/* ---- PROFILE ---- */
+.profile-card{display:flex;align-items:center;gap:20px;padding:28px;flex-wrap:wrap;}
+.profile-avatar{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2.4rem;flex-shrink:0;}
+.profile-info h2{font-weight:900;font-size:1.35rem;margin-bottom:2px;}
+.profile-info p{color:var(--text-secondary);font-weight:600;font-size:0.9rem;}
+
+/* ---- KID CARD ---- */
+.kid-card{background:var(--card);border-radius:var(--radius-card);box-shadow:var(--shadow-soft);padding:16px;text-align:center;cursor:pointer;transition:all 0.25s;animation:fadeInUp 0.4s ease both;}
+.kid-card:hover{box-shadow:var(--shadow-hover);transform:translateY(-3px);border-color:var(--teal);}
+.kid-card .kid-emoji{font-size:2rem;margin-bottom:6px;}
+.kid-card .kid-name{font-weight:800;font-size:0.92rem;}
+.kid-card .kid-count{font-size:0.8rem;color:var(--text-secondary);font-weight:600;}
+
+/* ---- CLASS CARD ---- */
+.class-card{background:var(--card);border-radius:var(--radius-card);box-shadow:var(--shadow-soft);padding:18px;text-align:center;animation:fadeInUp 0.4s ease both;transition:all 0.25s;}
+.class-card:hover{box-shadow:var(--shadow-hover);transform:translateY(-2px);}
+.class-card .cc-name{font-weight:900;font-size:1.1rem;color:var(--teal-dark);}
+.class-card .cc-teacher{font-size:0.85rem;color:var(--text-secondary);font-weight:600;margin-top:4px;}
+
+/* ---- DESKTOP LOG LAYOUT ---- */
+.log-layout{display:grid;grid-template-columns:1fr 300px;gap:22px;}
+@media(max-width:860px){.log-layout{grid-template-columns:1fr;}}
+
+/* ---- SECTION SPACING ---- */
+.section{margin-top:28px;}
+.section-title{font-weight:900;font-size:1.15rem;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+
+/* ---- FILTER BAR ---- */
+.filter-bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin-bottom:18px;}
+.filter-bar .form-group{min-width:140px;flex:1;}
+.search-input-wrap{position:relative;}
+.search-input-wrap input{padding-left:36px;}
+.search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:1rem;color:var(--text-secondary);pointer-events:none;}
+
+/* ---- RESPONSIVE ---- */
+@media(max-width:600px){
+  .header-top{padding:10px 14px;}
+  .logo{font-size:1.15rem;}
+  .role-pill{padding:5px 12px;font-size:0.82rem;}
+  .tab-btn{font-size:0.78rem;padding:10px 4px;}
+  .main-content{padding:14px 8px 40px;}
+  .card{padding:16px;}
+  .profile-card{flex-direction:column;text-align:center;}
+}
+
+/* ---- TOGGLE SWITCH ---- */
+.toggle-group{display:flex;gap:4px;background:var(--bg);border-radius:10px;padding:3px;margin-top:8px;width:fit-content;}
+.toggle-opt{padding:5px 14px;border:none;border-radius:8px;font-family:inherit;font-weight:700;font-size:0.82rem;cursor:pointer;background:transparent;color:var(--text-secondary);transition:all 0.2s;}
+.toggle-opt.active{background:var(--teal);color:#fff;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<script type="text/babel">
+const { useState, useEffect, useMemo, useCallback, useRef } = React;
+
+const API_BASE = 'http://localhost:3001/api';
+
+/* ============================
+   UTILITY HELPERS
+   ============================ */
+async function apiFetch(path, options = {}) {
+  const res = await fetch(`${API_BASE}${path}`, {
+    headers: { 'Content-Type': 'application/json', ...options.headers },
+    ...options,
+  });
+  if (!res.ok) throw new Error(`API ${res.status}`);
+  return res.json();
+}
+
+function timeAgo(dateStr) {
+  if (!dateStr) return '';
+  const d = new Date(dateStr);
+  const now = new Date();
+  const s = Math.floor((now - d) / 1000);
+  if (s < 60) return 'just now';
+  if (s < 3600) return `${Math.floor(s / 60)}m ago`;
+  if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
+  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function formatDate(dateStr) {
+  if (!dateStr) return '';
+  return new Date(dateStr).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+const AVATARS = ['🧒','👦','👧','🧒','👦','👧','🧒','👦','👧','🧒','👦','👧','🧑','👶','🧒'];
+function getAvatar(index) { return AVATARS[index % AVATARS.length]; }
+const AVATAR_COLORS = ['#FFE0E0','#D1FAE5','#DBEAFE','#FDE68A','#E9D5FF','#FECACA','#C7D2FE','#A7F3D0','#FDE68A','#FBD5E5'];
+function getAvatarBg(index) { return AVATAR_COLORS[index % AVATAR_COLORS.length]; }
+
+/* ============================
+   SHARED COMPONENTS
+   ============================ */
+function LoadingSpinner({ small }) {
+  return <div className={small ? 'spinner spinner-sm' : 'spinner'} />;
+}
+
+function Toast({ toasts, removeToast }) {
+  return (
+    <div className="toast-container">
+      {toasts.map(t => (
+        <div key={t.id} className={`toast ${t.type} ${t.removing ? 'removing' : ''}`}>
+          {t.type === 'success' ? '✅' : '❌'} {t.message}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Modal({ open, onClose, title, children }) {
+  if (!open) return null;
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal-card" onClick={e => e.stopPropagation()}>
+        <button className="modal-close" id="modal-close-btn" onClick={onClose}>✕</button>
+        {title && <h2 style={{ fontWeight: 900, fontSize: '1.25rem', marginBottom: 16 }}>{title}</h2>}
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function StatCard({ icon, value, label, className, delay }) {
+  return (
+    <div className={`stat-card ${className}`} style={{ animationDelay: `${delay || 0}ms` }}>
+      <span className="stat-icon">{icon}</span>
+      <div className="stat-info">
+        <span className="stat-value">{value}</span>
+        <span className="stat-label">{label}</span>
+      </div>
+    </div>
+  );
+}
+
+function EntryCard({ moment, index }) {
+  const text = moment.enhanced_text || moment.raw_text || moment.text || '';
+  return (
+    <div className="entry-card" style={{ animationDelay: `${(index || 0) * 60}ms` }}>
+      <div className="entry-card-header">
+        <div className="entry-avatar" style={{ background: getAvatarBg(moment.student_id || index || 0) }}>
+          {getAvatar(moment.student_id || index || 0)}
+        </div>
+        <div>
+          <div className="entry-name">{moment.student_name || 'Student'}</div>
+          <span className="entry-class">Std {moment.standard || '?'}-{moment.division || '?'}</span>
+        </div>
+      </div>
+      <div className="entry-text">{text}</div>
+      {moment.image_url && <img src={moment.image_url} className="entry-img" alt="moment" />}
+      <div className="entry-time">{timeAgo(moment.created_at || moment.timestamp)}</div>
+    </div>
+  );
+}
+
+function ConfettiEffect({ show }) {
+  if (!show) return null;
+  const pieces = Array.from({ length: 30 }, (_, i) => ({
+    id: i,
+    left: Math.random() * 100,
+    top: Math.random() * 60 + 10,
+    bg: ['var(--coral)', 'var(--teal)', 'var(--yellow)', 'var(--purple)', 'var(--green)'][i % 5],
+    delay: Math.random() * 0.5,
+    size: 6 + Math.random() * 8,
+  }));
+  return (
+    <div className="confetti-wrap">
+      {pieces.map(p => (
+        <div key={p.id} className="confetti-piece" style={{
+          left: p.left + '%', top: p.top + '%', background: p.bg,
+          width: p.size, height: p.size, animationDelay: p.delay + 's',
+          borderRadius: Math.random() > 0.5 ? '50%' : '2px',
+        }} />
+      ))}
+    </div>
+  );
+}
+
+function BarChart({ data, colors }) {
+  const max = Math.max(...data.map(d => d.count), 1);
+  const colorArr = colors || ['teal', 'coral', 'purple'];
+  return (
+    <div className="bar-chart">
+      {data.map((d, i) => (
+        <div className="bar-row" key={d.label || i}>
+          <span className="bar-label">{d.label}</span>
+          <div className="bar-track">
+            <div className="bar-fill ${colorArr[i % colorArr.length]}" style={{
+              '--bar-w': `${Math.max((d.count / max) * 100, 8)}%`,
+              width: `${Math.max((d.count / max) * 100, 8)}%`,
+              background: `linear-gradient(90deg, ${
+                i % 3 === 0 ? 'var(--teal), var(--teal-dark)' :
+                i % 3 === 1 ? 'var(--coral), #ff8787' :
+                'var(--purple), #c4b5fd'
+              })`,
+              animationDelay: `${i * 120}ms`,
+            }}>
+              {d.count}
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ============================
+   TAB 1: LOG MOMENT
+   ============================ */
+function LogMomentTab({ role, currentStaff, showToast }) {
+  const [standard, setStandard] = useState('1');
+  const [division, setDivision] = useState('A');
+  const [students, setStudents] = useState([]);
+  const [selectedStudent, setSelectedStudent] = useState('');
+  const [text, setText] = useState('');
+  const [image, setImage] = useState(null);
+  const [imagePreview, setImagePreview] = useState(null);
+  const [enhancedText, setEnhancedText] = useState('');
+  const [useEnhanced, setUseEnhanced] = useState(false);
+  const [enhancing, setEnhancing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [showConfetti, setShowConfetti] = useState(false);
+  const [suggestions, setSuggestions] = useState([]);
+  const [loadingSuggestions, setLoadingSuggestions] = useState(false);
+  const [recentMoments, setRecentMoments] = useState([]);
+  const [loadingStudents, setLoadingStudents] = useState(false);
+  const fileRef = useRef(null);
+
+  // Fetch students when standard/division changes
+  useEffect(() => {
+    let cancelled = false;
+    setLoadingStudents(true);
+    apiFetch(`/students?standard=${standard}&division=${division}`)
+      .then(data => {
+        if (!cancelled) {
+          const arr = Array.isArray(data) ? data : (data.students || []);
+          setStudents(arr);
+          setSelectedStudent(arr.length > 0 ? (arr[0].id || arr[0].name || '') : '');
+          setLoadingStudents(false);
+        }
+      })
+      .catch(() => { if (!cancelled) { setStudents([]); setLoadingStudents(false); } });
+    return () => { cancelled = true; };
+  }, [standard, division]);
+
+  // Fetch suggestions when division changes
+  useEffect(() => {
+    let cancelled = false;
+    setLoadingSuggestions(true);
+    apiFetch('/ai/suggest-activities', {
+      method: 'POST',
+      body: JSON.stringify({ standard, division, recent_moments: [] }),
+    })
+      .then(data => {
+        if (!cancelled) {
+          setSuggestions(Array.isArray(data) ? data.slice(0, 3) : (data.suggestions || []).slice(0, 3));
+          setLoadingSuggestions(false);
+        }
+      })
+      .catch(() => { if (!cancelled) { setSuggestions([]); setLoadingSuggestions(false); } });
+    return () => { cancelled = true; };
+  }, [standard, division]);
+
+  // Fetch recent moments
+  useEffect(() => {
+    apiFetch('/moments?limit=6')
+      .then(data => setRecentMoments(Array.isArray(data) ? data.slice(0, 6) : (data.moments || []).slice(0, 6)))
+      .catch(() => setRecentMoments([]));
+  }, []);
+
+  const selectedStudentObj = useMemo(() =>
+    students.find(s => String(s.id || s.name) === String(selectedStudent)),
+    [students, selectedStudent]
+  );
+
+  const handleImageUpload = useCallback((e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      setImage(ev.target.result);
+      setImagePreview(ev.target.result);
+    };
+    reader.readAsDataURL(file);
+  }, []);
+
+  const removeImage = useCallback(() => {
+    setImage(null);
+    setImagePreview(null);
+    if (fileRef.current) fileRef.current.value = '';
+  }, []);
+
+  const handleEnhance = useCallback(async () => {
+    if (!text.trim()) return;
+    setEnhancing(true);
+    try {
+      const data = await apiFetch('/ai/enhance', {
+        method: 'POST',
+        body: JSON.stringify({
+          text: text.trim(),
+          student_name: selectedStudentObj?.name || 'the student',
+          class_info: `Standard ${standard} - Division ${division}`,
+        }),
+      });
+      setEnhancedText(data.enhanced_text || data.text || text);
+      setUseEnhanced(true);
+    } catch {
+      showToast('😕 Could not enhance text. Try again!', 'error');
+    }
+    setEnhancing(false);
+  }, [text, selectedStudentObj, standard, division, showToast]);
+
+  const handleLog = useCallback(async () => {
+    if (!text.trim() && !enhancedText.trim()) return;
+    setSaving(true);
+    try {
+      await apiFetch('/moments', {
+        method: 'POST',
+        body: JSON.stringify({
+          student_id: selectedStudent,
+          student_name: selectedStudentObj?.name || 'Student',
+          standard,
+          division,
+          raw_text: text,
+          enhanced_text: useEnhanced ? enhancedText : '',
+          image_url: image || '',
+          staff_id: currentStaff?.id,
+          staff_name: currentStaff?.name,
+        }),
+      });
+      showToast('🌟 Moment logged successfully!', 'success');
+      setShowConfetti(true);
+      setTimeout(() => setShowConfetti(false), 1400);
+      setText('');
+      setEnhancedText('');
+      setUseEnhanced(false);
+      removeImage();
+      // Refresh recent
+      apiFetch('/moments?limit=6')
+        .then(data => setRecentMoments(Array.isArray(data) ? data.slice(0, 6) : (data.moments || []).slice(0, 6)))
+        .catch(() => {});
+    } catch {
+      showToast('😕 Oops! Could not save moment.', 'error');
+    }
+    setSaving(false);
+  }, [text, enhancedText, useEnhanced, selectedStudent, selectedStudentObj, standard, division, image, currentStaff, showToast, removeImage]);
+
+  return (
+    <div>
+      <ConfettiEffect show={showConfetti} />
+      <div className="log-layout">
+        <div>
+          <div className="card">
+            <div className="card-title">📝 Log a Moment</div>
+            <div className="form-row">
+              <div className="form-group">
+                <label htmlFor="log-standard">Standard</label>
+                <select id="log-standard" value={standard} onChange={e => setStandard(e.target.value)}>
+                  <option value="1">Standard 1</option>
+                  <option value="2">Standard 2</option>
+                  <option value="3">Standard 3</option>
+                </select>
+              </div>
+              <div className="form-group">
+                <label htmlFor="log-division">Division</label>
+                <select id="log-division" value={division} onChange={e => setDivision(e.target.value)}>
+                  <option value="A">Division A</option>
+                  <option value="B">Division B</option>
+                  <option value="C">Division C</option>
+                </select>
+              </div>
+              <div className="form-group">
+                <label htmlFor="log-student">Kid Name</label>
+                {loadingStudents ? <LoadingSpinner small /> : (
+                  <select id="log-student" value={selectedStudent} onChange={e => setSelectedStudent(e.target.value)}>
+                    {students.map((s, i) => (
+                      <option key={s.id || i} value={s.id || s.name}>{s.name}</option>
+                    ))}
+                    {students.length === 0 && <option value="">No students found</option>}
+                  </select>
+                )}
+              </div>
+            </div>
+
+            <div className="form-group" style={{ marginBottom: 14 }}>
+              <label htmlFor="log-text">Activity</label>
+              <textarea
+                id="log-text"
+                placeholder={`What did ${selectedStudentObj?.name || 'the kid'} do?`}
+                value={text}
+                onChange={e => setText(e.target.value)}
+              />
+            </div>
+
+            <div className="img-upload-area">
+              <button className="btn btn-outline btn-sm" id="log-upload-btn" onClick={() => fileRef.current?.click()}>
+                📷 Add Photo
+              </button>
+              <input type="file" accept="image/*" ref={fileRef} style={{ display: 'none' }} onChange={handleImageUpload} />
+              {imagePreview && (
+                <div className="img-preview">
+                  <img src={imagePreview} alt="preview" />
+                  <button className="img-remove" id="log-remove-img" onClick={removeImage}>✕</button>
+                </div>
+              )}
+            </div>
+
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              <button
+                className="btn btn-purple btn-sm"
+                id="log-enhance-btn"
+                onClick={handleEnhance}
+                disabled={enhancing || !text.trim()}
+              >
+                {enhancing ? <><LoadingSpinner small /> Enhancing...</> : '✨ Enhance with AI'}
+              </button>
+              <button
+                className="btn btn-primary"
+                id="log-submit-btn"
+                onClick={handleLog}
+                disabled={saving || (!text.trim() && !enhancedText.trim())}
+              >
+                {saving ? <><LoadingSpinner small /> Saving...</> : '🌟 Log It!'}
+              </button>
+            </div>
+
+            {enhancedText && (
+              <div className="enhanced-box">
+                <div className="label">✨ AI Enhanced Version</div>
+                <div style={{ fontSize: '0.93rem', lineHeight: 1.6 }}>{enhancedText}</div>
+                <div className="toggle-group">
+                  <button
+                    className={`toggle-opt ${!useEnhanced ? 'active' : ''}`}
+                    id="toggle-raw"
+                    onClick={() => setUseEnhanced(false)}
+                  >Original</button>
+                  <button
+                    className={`toggle-opt ${useEnhanced ? 'active' : ''}`}
+                    id="toggle-enhanced"
+                    onClick={() => setUseEnhanced(true)}
+                  >Enhanced</button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="section">
+            <div className="section-title">🕑 Recent Moments</div>
+            <div className="grid-3">
+              {recentMoments.map((m, i) => <EntryCard key={m.id || i} moment={m} index={i} />)}
+              {recentMoments.length === 0 && <p style={{ color: 'var(--text-secondary)' }}>No moments yet. Log the first one! 🎉</p>}
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div className="card">
+            <div className="card-title">💡 AI Activity Suggestions</div>
+            {loadingSuggestions ? <LoadingSpinner /> : (
+              <div className="suggestion-chips" style={{ flexDirection: 'column' }}>
+                {suggestions.length === 0 && <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem' }}>No suggestions available.</p>}
+                {suggestions.map((s, i) => (
+                  <button
+                    key={i}
+                    className="chip"
+                    id={`suggestion-chip-${i}`}
+                    onClick={() => setText(typeof s === 'string' ? s : s.activity || s.text || '')}
+                    style={{ textAlign: 'left' }}
+                  >
+                    {typeof s === 'string' ? s : s.activity || s.text || ''}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================
+   TAB 2: SEARCH & ANALYTICS
+   ============================ */
+function SearchTab({ showToast }) {
+  const [searchName, setSearchName] = useState('');
+  const [filterStandard, setFilterStandard] = useState('');
+  const [filterDivision, setFilterDivision] = useState('');
+  const [filterMonth, setFilterMonth] = useState('');
+  const [results, setResults] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [searched, setSearched] = useState(false);
+  const [summary, setSummary] = useState(null);
+  const [loadingSummary, setLoadingSummary] = useState(true);
+
+  useEffect(() => {
+    setLoadingSummary(true);
+    apiFetch('/analytics/summary')
+      .then(data => { setSummary(data); setLoadingSummary(false); })
+      .catch(() => { setSummary(null); setLoadingSummary(false); });
+  }, []);
+
+  const handleSearch = useCallback(async () => {
+    setLoading(true);
+    setSearched(true);
+    try {
+      const params = new URLSearchParams();
+      if (searchName.trim()) params.append('student_name', searchName.trim());
+      if (filterStandard) params.append('standard', filterStandard);
+      if (filterDivision) params.append('division', filterDivision);
+      if (filterMonth) params.append('month', filterMonth);
+      const data = await apiFetch(`/moments?${params.toString()}`);
+      setResults(Array.isArray(data) ? data : (data.moments || []));
+    } catch {
+      showToast('😕 Could not search moments.', 'error');
+      setResults([]);
+    }
+    setLoading(false);
+  }, [searchName, filterStandard, filterDivision, filterMonth, showToast]);
+
+  const byStandard = useMemo(() => {
+    if (!summary || !summary.by_standard) return [];
+    return summary.by_standard;
+  }, [summary]);
+
+  return (
+    <div>
+      <div className="card" style={{ marginBottom: 22 }}>
+        <div className="card-title">🔍 Search Moments</div>
+        <div className="filter-bar">
+          <div className="form-group">
+            <label htmlFor="search-name">Kid Name</label>
+            <div className="search-input-wrap">
+              <span className="search-icon">🔎</span>
+              <input
+                type="text" id="search-name" placeholder="Search by name..."
+                value={searchName} onChange={e => setSearchName(e.target.value)}
+              />
+            </div>
+          </div>
+          <div className="form-group">
+            <label htmlFor="search-standard">Standard</label>
+            <select id="search-standard" value={filterStandard} onChange={e => setFilterStandard(e.target.value)}>
+              <option value="">All</option>
+              <option value="1">Standard 1</option>
+              <option value="2">Standard 2</option>
+              <option value="3">Standard 3</option>
+            </select>
+          </div>
+          <div className="form-group">
+            <label htmlFor="search-division">Division</label>
+            <select id="search-division" value={filterDivision} onChange={e => setFilterDivision(e.target.value)}>
+              <option value="">All</option>
+              <option value="A">A</option>
+              <option value="B">B</option>
+              <option value="C">C</option>
+            </select>
+          </div>
+          <div className="form-group">
+            <label htmlFor="search-month">Month</label>
+            <input type="month" id="search-month" value={filterMonth} onChange={e => setFilterMonth(e.target.value)} />
+          </div>
+          <button className="btn btn-primary" id="search-btn" onClick={handleSearch} disabled={loading} style={{ alignSelf: 'flex-end' }}>
+            {loading ? <LoadingSpinner small /> : '🔍 Search'}
+          </button>
+        </div>
+      </div>
+
+      <div className="grid-stats">
+        {loadingSummary ? <LoadingSpinner /> : summary ? (
+          <>
+            <StatCard icon="📊" value={summary.total_moments ?? 0} label="Total Moments" className="stat-teal" delay={0} />
+            <StatCard icon="⭐" value={summary.today_count ?? 0} label="Today's Moments" className="stat-coral" delay={80} />
+            <StatCard icon="🎯" value={summary.active_students ?? 0} label="Active Students" className="stat-purple" delay={160} />
+          </>
+        ) : <p style={{ color: 'var(--text-secondary)' }}>😕 Could not load analytics.</p>}
+      </div>
+
+      {byStandard.length > 0 && (
+        <div className="card" style={{ marginBottom: 22 }}>
+          <div className="card-title">📊 Moments by Standard</div>
+          <BarChart data={byStandard.map(s => ({ label: `Standard ${s.standard || s.label}`, count: s.count }))} />
+        </div>
+      )}
+
+      {searched && (
+        <div className="section">
+          <div className="section-title">📋 Results ({results.length})</div>
+          {loading ? <LoadingSpinner /> : results.length > 0 ? (
+            <div className="grid-3">
+              {results.map((m, i) => <EntryCard key={m.id || i} moment={m} index={i} />)}
+            </div>
+          ) : <p style={{ color: 'var(--text-secondary)' }}>No moments found. Try different filters! 🔎</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ============================
+   TAB 3: PROFILE
+   ============================ */
+function ProfileTab({ role, currentStaff, showToast }) {
+  const [students, setStudents] = useState([]);
+  const [loadingStudents, setLoadingStudents] = useState(false);
+  const [selectedKid, setSelectedKid] = useState(null);
+  const [kidMoments, setKidMoments] = useState([]);
+  const [loadingKidMoments, setLoadingKidMoments] = useState(false);
+  const [portfolio, setPortfolio] = useState('');
+  const [generatingPortfolio, setGeneratingPortfolio] = useState(false);
+  const [savingPortfolio, setSavingPortfolio] = useState(false);
+  const [weeklyReport, setWeeklyReport] = useState('');
+  const [generatingReport, setGeneratingReport] = useState(false);
+  const [savingReport, setSavingReport] = useState(false);
+  const [showReportModal, setShowReportModal] = useState(false);
+  const [summary, setSummary] = useState(null);
+
+  const staffStandard = currentStaff?.standard || '1';
+  const staffDivision = currentStaff?.division || 'A';
+
+  useEffect(() => {
+    if (role === 'Teacher') {
+      setLoadingStudents(true);
+      apiFetch(`/students?standard=${staffStandard}&division=${staffDivision}`)
+        .then(data => {
+          setStudents(Array.isArray(data) ? data : (data.students || []));
+          setLoadingStudents(false);
+        })
+        .catch(() => { setStudents([]); setLoadingStudents(false); });
+    }
+  }, [role, staffStandard, staffDivision]);
+
+  useEffect(() => {
+    apiFetch('/analytics/summary')
+      .then(data => setSummary(data))
+      .catch(() => setSummary(null));
+  }, []);
+
+  const openKid = useCallback(async (kid) => {
+    setSelectedKid(kid);
+    setKidMoments([]);
+    setPortfolio('');
+    setLoadingKidMoments(true);
+    try {
+      const data = await apiFetch(`/students/${kid.id}/moments`);
+      setKidMoments(Array.isArray(data) ? data : (data.moments || []));
+    } catch {
+      setKidMoments([]);
+    }
+    setLoadingKidMoments(false);
+  }, []);
+
+  const generatePortfolio = useCallback(async () => {
+    if (!selectedKid) return;
+    setGeneratingPortfolio(true);
+    try {
+      const data = await apiFetch('/ai/student-portfolio', {
+        method: 'POST',
+        body: JSON.stringify({
+          student_id: selectedKid.id,
+          student_name: selectedKid.name,
+          standard: staffStandard,
+          division: staffDivision,
+          moments: kidMoments,
+        }),
+      });
+      setPortfolio(data.portfolio || data.text || data.report || 'Portfolio generated.');
+    } catch {
+      showToast('😕 Could not generate portfolio.', 'error');
+    }
+    setGeneratingPortfolio(false);
+  }, [selectedKid, kidMoments, staffStandard, staffDivision, showToast]);
+
+  const savePortfolio = useCallback(async () => {
+    setSavingPortfolio(true);
+    try {
+      await apiFetch('/reports', {
+        method: 'POST',
+        body: JSON.stringify({
+          type: 'portfolio',
+          student_id: selectedKid?.id,
+          student_name: selectedKid?.name,
+          content: portfolio,
+          standard: staffStandard,
+          division: staffDivision,
+        }),
+      });
+      showToast('💾 Portfolio saved!', 'success');
+    } catch {
+      showToast('😕 Could not save portfolio.', 'error');
+    }
+    setSavingPortfolio(false);
+  }, [portfolio, selectedKid, staffStandard, staffDivision, showToast]);
+
+  const generateWeeklyReport = useCallback(async () => {
+    setGeneratingReport(true);
+    try {
+      const momentsData = await apiFetch('/moments?limit=20');
+      const moments = Array.isArray(momentsData) ? momentsData : (momentsData.moments || []);
+      const data = await apiFetch('/ai/weekly-report', {
+        method: 'POST',
+        body: JSON.stringify({ moments }),
+      });
+      setWeeklyReport(data.report || data.text || 'Weekly report generated.');
+      setShowReportModal(true);
+    } catch {
+      showToast('😕 Could not generate weekly report.', 'error');
+    }
+    setGeneratingReport(false);
+  }, [showToast]);
+
+  const saveWeeklyReport = useCallback(async () => {
+    setSavingReport(true);
+    try {
+      await apiFetch('/reports', {
+        method: 'POST',
+        body: JSON.stringify({ type: 'weekly', content: weeklyReport }),
+      });
+      showToast('💾 Weekly report saved!', 'success');
+      setShowReportModal(false);
+    } catch {
+      showToast('😕 Could not save report.', 'error');
+    }
+    setSavingReport(false);
+  }, [weeklyReport, showToast]);
+
+  const CLASSES = useMemo(() => {
+    const arr = [];
+    const teachers = [
+      'Priya Sharma','Ravi Kumar','Anita Desai','Meena Iyer','Suresh Patel',
+      'Kavita Rao','Deepak Joshi','Lakshmi Nair','Arjun Reddy'
+    ];
+    let idx = 0;
+    for (let s = 1; s <= 3; s++) {
+      for (const d of ['A','B','C']) {
+        arr.push({ standard: s, division: d, teacher: teachers[idx++] });
+      }
+    }
+    return arr;
+  }, []);
+
+  if (role === 'Teacher') {
+    return (
+      <div>
+        <div className="card" style={{ marginBottom: 22 }}>
+          <div className="profile-card">
+            <div className="profile-avatar" style={{ background: '#D1FAE5' }}>👩‍🏫</div>
+            <div className="profile-info">
+              <h2>{currentStaff?.name || 'Teacher'}</h2>
+              <p>Standard {staffStandard} — Division {staffDivision}</p>
+              <p style={{ fontSize: '0.82rem' }}>{currentStaff?.email || 'teacher@spplayschool.in'}</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid-stats">
+          <StatCard icon="📊" value={summary?.total_moments ?? '—'} label="Total Moments" className="stat-teal" />
+          <StatCard icon="🧒" value={students.length || 15} label="Kids in Class" className="stat-coral" delay={80} />
+          <StatCard icon="📅" value={summary?.today_count ?? '—'} label="Moments This Week" className="stat-purple" delay={160} />
+        </div>
+
+        <div className="section">
+          <div className="section-title">🧒 My Kids</div>
+          {loadingStudents ? <LoadingSpinner /> : (
+            <div className="grid-4">
+              {students.map((s, i) => (
+                <div
+                  key={s.id || i}
+                  className="kid-card"
+                  id={`kid-card-${s.id || i}`}
+                  onClick={() => openKid(s)}
+                  style={{ animationDelay: `${i * 40}ms` }}
+                >
+                  <div className="kid-emoji">{getAvatar(i)}</div>
+                  <div className="kid-name">{s.name}</div>
+                  <div className="kid-count">{s.moment_count ?? 0} moments</div>
+                </div>
+              ))}
+              {students.length === 0 && <p style={{ color: 'var(--text-secondary)' }}>No students found.</p>}
+            </div>
+          )}
+        </div>
+
+        <Modal open={!!selectedKid} onClose={() => setSelectedKid(null)} title={selectedKid ? `${getAvatar(selectedKid.id || 0)} ${selectedKid.name}` : ''}>
+          {selectedKid && (
+            <div>
+              <span className="entry-class" style={{ marginBottom: 14, display: 'inline-block' }}>Std {staffStandard}-{staffDivision}</span>
+              <div className="section-title" style={{ marginTop: 14 }}>📖 Moment History</div>
+              {loadingKidMoments ? <LoadingSpinner /> : kidMoments.length > 0 ? (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                  {kidMoments.map((m, i) => (
+                    <div key={m.id || i} className="entry-card" style={{ animationDelay: `${i * 50}ms` }}>
+                      <div className="entry-text">{m.enhanced_text || m.raw_text || m.text || ''}</div>
+                      {m.image_url && <img src={m.image_url} className="entry-img" alt="moment" />}
+                      <div className="entry-time">{formatDate(m.created_at || m.timestamp)}</div>
+                    </div>
+                  ))}
+                </div>
+              ) : <p style={{ color: 'var(--text-secondary)' }}>No moments yet for this student.</p>}
+
+              <div style={{ marginTop: 18, display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                <button
+                  className="btn btn-purple"
+                  id="generate-portfolio-btn"
+                  onClick={generatePortfolio}
+                  disabled={generatingPortfolio}
+                >
+                  {generatingPortfolio ? <><LoadingSpinner small /> Generating...</> : '📄 Generate Portfolio'}
+                </button>
+              </div>
+
+              {portfolio && (
+                <div className="enhanced-box" style={{ marginTop: 14 }}>
+                  <div className="label">📄 Student Portfolio</div>
+                  <div style={{ fontSize: '0.92rem', lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>{portfolio}</div>
+                  <button
+                    className="btn btn-green btn-sm"
+                    id="save-portfolio-btn"
+                    onClick={savePortfolio}
+                    disabled={savingPortfolio}
+                    style={{ marginTop: 12 }}
+                  >
+                    {savingPortfolio ? <><LoadingSpinner small /> Saving...</> : '💾 Save Portfolio'}
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </Modal>
+      </div>
+    );
+  }
+
+  // Principal view
+  return (
+    <div>
+      <div className="card" style={{ marginBottom: 22 }}>
+        <div className="profile-card">
+          <div className="profile-avatar" style={{ background: '#E9D5FF' }}>🎓</div>
+          <div className="profile-info">
+            <h2>Dr. Anand Kumar</h2>
+            <p>Principal — SP Play School</p>
+            <p style={{ fontSize: '0.82rem' }}>principal@spplayschool.in</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid-stats">
+        <StatCard icon="📊" value={summary?.total_moments ?? '—'} label="Total Moments" className="stat-teal" />
+        <StatCard icon="🧒" value={135} label="Total Students" className="stat-coral" delay={80} />
+        <StatCard icon="👩‍🏫" value={10} label="Total Staff" className="stat-purple" delay={160} />
+      </div>
+
+      <div className="section">
+        <div className="section-title">🏫 All Classes</div>
+        <div className="grid-3">
+          {CLASSES.map((c, i) => (
+            <div key={i} className="class-card" style={{ animationDelay: `${i * 50}ms` }}>
+              <div className="cc-name">Standard {c.standard}{c.division}</div>
+              <div className="cc-teacher">👩‍🏫 {c.teacher}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="section" style={{ display: 'flex', justifyContent: 'center' }}>
+        <button
+          className="btn btn-purple"
+          id="generate-weekly-report-btn"
+          onClick={generateWeeklyReport}
+          disabled={generatingReport}
+        >
+          {generatingReport ? <><LoadingSpinner small /> Generating Report...</> : '📄 Generate Weekly Report'}
+        </button>
+      </div>
+
+      <Modal open={showReportModal} onClose={() => setShowReportModal(false)} title="📄 Weekly Report">
+        <div style={{ fontSize: '0.93rem', lineHeight: 1.65, whiteSpace: 'pre-wrap' }}>{weeklyReport}</div>
+        <button
+          className="btn btn-green"
+          id="save-weekly-report-btn"
+          onClick={saveWeeklyReport}
+          disabled={savingReport}
+          style={{ marginTop: 18 }}
+        >
+          {savingReport ? <><LoadingSpinner small /> Saving...</> : '💾 Save Report'}
+        </button>
+      </Modal>
+    </div>
+  );
+}
+
+/* ============================
+   TAB 4: ANALYTICS (Principal)
+   ============================ */
+function AnalyticsTab({ showToast }) {
+  const [summary, setSummary] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [recentMoments, setRecentMoments] = useState([]);
+  const [reports, setReports] = useState([]);
+  const [loadingReports, setLoadingReports] = useState(true);
+
+  useEffect(() => {
+    setLoading(true);
+    Promise.all([
+      apiFetch('/analytics/summary').catch(() => null),
+      apiFetch('/moments?limit=10').catch(() => []),
+      apiFetch('/reports').catch(() => []),
+    ]).then(([sum, moments, reps]) => {
+      setSummary(sum);
+      setRecentMoments(Array.isArray(moments) ? moments.slice(0, 10) : (moments?.moments || []).slice(0, 10));
+      setReports(Array.isArray(reps) ? reps : (reps?.reports || []));
+      setLoading(false);
+      setLoadingReports(false);
+    });
+  }, []);
+
+  const byStandard = useMemo(() => {
+    if (!summary || !summary.by_standard) return [];
+    return summary.by_standard;
+  }, [summary]);
+
+  const topKids = useMemo(() => {
+    if (!summary || !summary.top_students) return [];
+    return summary.top_students.slice(0, 5);
+  }, [summary]);
+
+  const medals = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣'];
+
+  if (loading) return <div style={{ padding: 40, textAlign: 'center' }}><LoadingSpinner /><p style={{ marginTop: 10, color: 'var(--text-secondary)' }}>Loading analytics...</p></div>;
+  if (!summary) return <div className="connecting-banner">😕 Could not load analytics data.</div>;
+
+  return (
+    <div>
+      <div className="grid-stats">
+        <StatCard icon="📊" value={summary.total_moments ?? 0} label="Total Moments" className="stat-teal" />
+        <StatCard icon="⭐" value={summary.today_count ?? 0} label="Today's Moments" className="stat-coral" delay={80} />
+        <StatCard icon="🎯" value={summary.active_students ?? 0} label="Active Students" className="stat-purple" delay={160} />
+        <StatCard icon="👩‍🏫" value={summary.total_staff ?? 10} label="Staff Members" className="stat-green" delay={240} />
+      </div>
+
+      {byStandard.length > 0 && (
+        <div className="card" style={{ marginBottom: 22 }}>
+          <div className="card-title">📊 Moments by Standard</div>
+          <BarChart data={byStandard.map(s => ({ label: `Standard ${s.standard || s.label}`, count: s.count }))} />
+        </div>
+      )}
+
+      {topKids.length > 0 && (
+        <div className="card" style={{ marginBottom: 22 }}>
+          <div className="card-title">🏆 Top 5 Kids Leaderboard</div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 8 }}>
+            {topKids.map((kid, i) => (
+              <div key={kid.id || i} className="leaderboard-row" style={{ animationDelay: `${i * 80}ms` }}>
+                <span className="leaderboard-rank">{medals[i]}</span>
+                <span className="leaderboard-name">{kid.name || kid.student_name}</span>
+                <span className="leaderboard-class">Std {kid.standard || '?'}-{kid.division || '?'}</span>
+                <span className="leaderboard-count">{kid.count || kid.moment_count || 0}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="card" style={{ marginBottom: 22 }}>
+        <div className="card-title">🕑 Recent Activity Feed</div>
+        {recentMoments.length > 0 ? (
+          <div className="timeline">
+            {recentMoments.map((m, i) => (
+              <div key={m.id || i} className="timeline-item" style={{ animationDelay: `${i * 60}ms` }}>
+                <div className="timeline-dot" style={{ background: i % 3 === 0 ? 'var(--teal)' : i % 3 === 1 ? 'var(--coral)' : 'var(--purple)' }} />
+                <div className="timeline-content">
+                  <div className="tl-name">{m.student_name || 'Student'} <span className="entry-class" style={{ marginLeft: 6 }}>Std {m.standard || '?'}-{m.division || '?'}</span></div>
+                  <div className="tl-text">{(m.enhanced_text || m.raw_text || m.text || '').substring(0, 120)}{(m.enhanced_text || m.raw_text || m.text || '').length > 120 ? '…' : ''}</div>
+                  <div className="tl-time">{timeAgo(m.created_at || m.timestamp)}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : <p style={{ color: 'var(--text-secondary)' }}>No recent activity.</p>}
+      </div>
+
+      <div className="card">
+        <div className="card-title">📁 Saved Reports</div>
+        {loadingReports ? <LoadingSpinner /> : reports.length > 0 ? (
+          <div className="grid-3">
+            {reports.map((r, i) => (
+              <div key={r.id || i} className="report-card" style={{ animationDelay: `${i * 60}ms` }}>
+                <span className={`report-badge ${r.type === 'portfolio' ? 'portfolio' : 'weekly'}`}>
+                  {r.type === 'portfolio' ? '👤 Portfolio' : '📊 Weekly'}
+                </span>
+                {r.student_name && <div style={{ fontWeight: 700, fontSize: '0.92rem', marginBottom: 4 }}>{r.student_name}</div>}
+                <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  {(r.content || '').substring(0, 100)}{(r.content || '').length > 100 ? '…' : ''}
+                </div>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: 8, fontWeight: 600 }}>
+                  {formatDate(r.created_at || r.timestamp)}
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : <p style={{ color: 'var(--text-secondary)' }}>No saved reports yet.</p>}
+      </div>
+    </div>
+  );
+}
+
+/* ============================
+   APP ROOT
+   ============================ */
+function App() {
+  const [role, setRole] = useState('Teacher');
+  const [activeTab, setActiveTab] = useState(0);
+  const [staff, setStaff] = useState([]);
+  const [currentStaff, setCurrentStaff] = useState(null);
+  const [toasts, setToasts] = useState([]);
+  const [apiConnected, setApiConnected] = useState(true);
+  const toastId = useRef(0);
+
+  // Fetch staff on mount
+  useEffect(() => {
+    apiFetch('/staff')
+      .then(data => {
+        const arr = Array.isArray(data) ? data : (data.staff || []);
+        setStaff(arr);
+        const teacher = arr.find(s => s.role === 'Teacher') || arr[0];
+        if (teacher) setCurrentStaff(teacher);
+        setApiConnected(true);
+      })
+      .catch(() => {
+        setApiConnected(false);
+        // Provide fallback staff
+        const fallback = { id: 1, name: 'Priya Sharma', role: 'Teacher', standard: '1', division: 'A', email: 'priya@spplayschool.in' };
+        setStaff([fallback]);
+        setCurrentStaff(fallback);
+      });
+  }, []);
+
+  // When role changes, switch currentStaff
+  useEffect(() => {
+    if (role === 'Principal') {
+      const principal = staff.find(s => s.role === 'Principal') || { id: 0, name: 'Dr. Anand Kumar', role: 'Principal', email: 'principal@spplayschool.in' };
+      setCurrentStaff(principal);
+    } else {
+      const teacher = staff.find(s => s.role === 'Teacher') || staff[0];
+      if (teacher) setCurrentStaff(teacher);
+    }
+    // Reset to tab 0 when switching roles if on a role-specific tab
+    if (role === 'Teacher' && activeTab === 3) setActiveTab(0);
+  }, [role, staff]);
+
+  const showToast = useCallback((message, type = 'success') => {
+    const id = ++toastId.current;
+    setToasts(prev => [...prev, { id, message, type, removing: false }]);
+    setTimeout(() => {
+      setToasts(prev => prev.map(t => t.id === id ? { ...t, removing: true } : t));
+      setTimeout(() => setToasts(prev => prev.filter(t => t.id !== id)), 350);
+    }, 3000);
+  }, []);
+
+  const tabs = useMemo(() => {
+    const base = [
+      { label: '📝 Log Moment', id: 'tab-log' },
+      { label: '🔍 Search & Analytics', id: 'tab-search' },
+      { label: '👤 Profile', id: 'tab-profile' },
+    ];
+    if (role === 'Principal') base.push({ label: '📊 Analytics', id: 'tab-analytics' });
+    return base;
+  }, [role]);
+
+  return (
+    <div>
+      <header className="app-header">
+        <div className="header-top">
+          <div className="logo">
+            <span className="logo-icon">🏫</span>
+            <span>SP Play School <span style={{ fontWeight: 600, opacity: 0.85, fontSize: '0.85em' }}>/ Activity Tracker</span></span>
+          </div>
+          <div className="role-switcher">
+            <button
+              className={`role-pill ${role === 'Teacher' ? 'active' : ''}`}
+              id="role-teacher-btn"
+              onClick={() => setRole('Teacher')}
+            >👩‍🏫 Teacher</button>
+            <button
+              className={`role-pill ${role === 'Principal' ? 'active' : ''}`}
+              id="role-principal-btn"
+              onClick={() => setRole('Principal')}
+            >🎓 Principal</button>
+          </div>
+        </div>
+        <div className="tab-bar">
+          {tabs.map((tab, i) => (
+            <button
+              key={tab.id}
+              className={`tab-btn ${activeTab === i ? 'active' : ''}`}
+              id={tab.id}
+              onClick={() => setActiveTab(i)}
+            >{tab.label}</button>
+          ))}
+        </div>
+      </header>
+
+      <main className="main-content">
+        {!apiConnected && (
+          <div className="connecting-banner">
+            ⚠️ Connecting to API... Some features may be limited. Make sure the server is running at <strong>{API_BASE}</strong>
+          </div>
+        )}
+        {activeTab === 0 && <LogMomentTab role={role} currentStaff={currentStaff} showToast={showToast} />}
+        {activeTab === 1 && <SearchTab showToast={showToast} />}
+        {activeTab === 2 && <ProfileTab role={role} currentStaff={currentStaff} showToast={showToast} />}
+        {activeTab === 3 && role === 'Principal' && <AnalyticsTab showToast={showToast} />}
+      </main>
+
+      <Toast toasts={toasts} />
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+</body>
+</html>
